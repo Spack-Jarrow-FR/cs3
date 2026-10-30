@@ -1,1 +1,11 @@
-
+{
+  "internalName": "ExamplePlugin",
+  "name": "Nom affiché",
+  "version": 1,
+  "authors": ["Auteur réel"],
+  "description": "Description de l'extension",
+  "language": "fr",
+  "tvTypes": ["Anime"],
+  "status": 1,
+  "sourceDirectory": "sources/ExamplePlugin"
+}
