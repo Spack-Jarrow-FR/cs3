@@ -18,13 +18,8 @@ class RepositoryTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        for name in ('repository.json', 'AnimeSama.cs3'):
-            shutil.copyfile(PROJECT / name, self.root / name)
+        shutil.copyfile(PROJECT / 'repository.json', self.root / 'repository.json')
         shutil.copytree(PROJECT / 'plugins/AnimeSama', self.root / 'plugins/AnimeSama')
-        config_path = self.root / 'repository.json'
-        config = json.loads(config_path.read_text())
-        config['legacyAliases'] = {'AnimeSama.cs3': 'plugins/AnimeSama/AnimeSama.cs3'}
-        config_path.write_text(json.dumps(config))
         (self.root / 'sources/AnimeSama').mkdir(parents=True)
         self.root_patch = patch.object(repository, 'ROOT', self.root)
         self.root_patch.start()
@@ -42,14 +37,13 @@ class RepositoryTests(unittest.TestCase):
 
     def test_existing_catalogue_roundtrip(self):
         generated = repository.generate()
-        self.assertEqual(json.loads(generated['plugins.json'])[0]['fileSize'], (self.root / 'AnimeSama.cs3').stat().st_size)
+        self.assertEqual(json.loads(generated['plugins.json'])[0]['fileSize'], (self.root / 'plugins/AnimeSama/AnimeSama.cs3').stat().st_size)
         self.assertIn('/plugins/AnimeSama/AnimeSama.cs3', generated['plugins.json'])
 
     def test_changed_binary_requires_version_increase(self):
         p = self.root / 'plugins/AnimeSama/AnimeSama.cs3'
         with zipfile.ZipFile(p, 'a') as z:
             z.comment = b'changed-binary'
-        shutil.copyfile(p, self.root / 'AnimeSama.cs3')
         with patch.object(repository, 'previous_catalogue', return_value=self.baseline):
             with self.assertRaisesRegex(ValueError, 'version increase'):
                 repository.generate('main')
@@ -66,13 +60,13 @@ class RepositoryTests(unittest.TestCase):
             repository.generate()
 
     def test_unregistered_binary_is_rejected(self):
-        shutil.copyfile(self.root / 'AnimeSama.cs3', self.root / 'plugins/AnimeSama/Orphan.cs3')
+        shutil.copyfile(self.root / 'plugins/AnimeSama/AnimeSama.cs3', self.root / 'plugins/AnimeSama/Orphan.cs3')
         with self.assertRaisesRegex(ValueError, 'Unregistered binaries'):
             repository.generate()
 
-    def test_stale_alias_is_rejected(self):
-        (self.root / 'AnimeSama.cs3').write_bytes(b'invalid alias')
-        with self.assertRaisesRegex(ValueError, 'Stale legacy alias'):
+    def test_missing_sources_are_rejected(self):
+        (self.root / 'sources/AnimeSama').rmdir()
+        with self.assertRaisesRegex(ValueError, 'Missing canonical sources'):
             repository.generate()
 
     def test_case_insensitive_duplicate_is_rejected(self):
@@ -92,7 +86,7 @@ class RepositoryTests(unittest.TestCase):
         (target / 'plugin.json').write_text(json.dumps(data))
         (target / 'README.md').write_text('Synthetic structural fixture only')
         (self.root / 'sources/ExamplePlugin').mkdir(parents=True)
-        with zipfile.ZipFile(self.root / 'AnimeSama.cs3') as old, zipfile.ZipFile(target / 'ExamplePlugin.cs3', 'w') as new:
+        with zipfile.ZipFile(self.root / 'plugins/AnimeSama/AnimeSama.cs3') as old, zipfile.ZipFile(target / 'ExamplePlugin.cs3', 'w') as new:
             for name in old.namelist():
                 content = old.read(name)
                 if name == 'manifest.json':
