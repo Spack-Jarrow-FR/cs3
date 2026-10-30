@@ -44,7 +44,7 @@ Examiner le fichier `.cs3` réellement produit dans `AnimeSama/build/`, puis le 
 
 Pour une mise à jour, augmenter la version dans le projet source **avant** de compiler, puis dans `plugin.json`. Une modification d'un seul octet du binaire sans augmentation de version est refusée par la comparaison au catalogue de référence. La version du manifeste n'est jamais modifiée à la main dans un ancien `.cs3`.
 
-Si le plugin possède un alias dans `repository.json`, synchroniser ce seul alias avec son binaire canonique. Aucun alias racine n'est nécessaire pour un nouveau plugin.
+Conserver un seul binaire canonique dans `plugins/<ID>/`. Ne pas créer d'alias racine ni d'archive ZIP des sources déjà versionnées dans `sources/<ID>/`.
 
 Depuis la racine du dépôt :
 

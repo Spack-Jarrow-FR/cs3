@@ -12,7 +12,7 @@
 
 ## Commit cohérent
 
-Livrer ensemble les sources, le binaire, les métadonnées, les notes, les alias éventuels et les trois fichiers générés. Une PR est la voie habituelle ; une publication directe doit correspondre à la demande de l'utilisateur. Ne pas effectuer plusieurs commits sur `main` qui exposeraient temporairement un catalogue pointant vers un fichier absent.
+Livrer ensemble les sources, le binaire, les métadonnées, les notes et les trois fichiers générés. Une PR est la voie habituelle ; une publication directe doit correspondre à la demande de l'utilisateur. Ne pas effectuer plusieurs commits sur `main` qui exposeraient temporairement un catalogue pointant vers un fichier absent.
 
 Le workflow `Repository checks` s'exécute sur les pushes et les PR. Son job de validation a seulement la permission `contents: read`. Il utilise le commit précédent pour un push et la base de la PR pour vérifier les versions et la conservation du catalogue. La CI ne configure pas de protection de branche et ne compile pas les plugins.
 
@@ -29,4 +29,4 @@ Conserver l'historique Git et ne pas forcer les références. Pour redistribuer 
 
 ## Compatibilité historique
 
-`repo.json` et `plugins.json` restent à la racine sur `main`. Les anciennes copies racine `AnimeSama.cs3` et `AnimeSama-Sources.zip` restent accessibles. La copie CS3 doit suivre son alias déclaré ; le ZIP original est une archive d'historique, conservée sans mise à jour. Toute autre migration d'URL doit prévoir une compatibilité explicite.
+`repo.json` et `plugins.json` restent à la racine sur `main`. Ce sont les adresses d'installation stables. Les copies historiques `AnimeSama.cs3` et `AnimeSama-Sources.zip` ont été retirées de la racine lors du nettoyage ; l'historique Git conserve les anciennes versions. Le catalogue pointe vers le binaire canonique dans `plugins/AnimeSama/`. Toute autre migration d'URL doit prévoir une compatibilité explicite.
