@@ -9,7 +9,7 @@ Ces règles s'appliquent à tout le dépôt. Lire aussi `docs/ADDING_PLUGINS.md`
 - `repository.json` décrit l'hébergement ; `plugin.json` décrit le plugin. `repo.json`, `plugins.json` et `SHA256SUMS.txt` sont générés : ne pas les éditer manuellement.
 - Toute modification du binaire exige une version entière strictement supérieure dans le projet source, le manifeste compilé et `plugin.json`. Ne jamais corriger seulement le JSON ni réemballer le manifeste d'un ancien binaire pour simuler une compilation.
 - Conserver tous les autres plugins, leurs sources, licences et entrées du catalogue. Pour désactiver un plugin, utiliser `status: 0` ; ne pas le supprimer silencieusement.
-- Les fichiers racine `AnimeSama.cs3` et `AnimeSama-Sources.zip` sont des liens historiques par duplication, pas des modèles pour les nouveaux plugins. Le premier doit rester identique au binaire canonique ; le ZIP est l'archive originale immuable, pas la source courante.
+- Ne pas ajouter de copies de binaires ni d'archives sources à la racine. Les fichiers courants sont dans `plugins/<ID>/` et `sources/<ID>/` ; les anciennes versions restent dans l'historique Git.
 - Ne jamais publier de secrets, identifiants de connexion, cookies, jetons ou logs personnels. Documenter la provenance et conserver les droits/licences des composants.
 
 ## Procédure obligatoire
@@ -18,7 +18,7 @@ Ces règles s'appliquent à tout le dépôt. Lire aussi `docs/ADDING_PLUGINS.md`
 2. Ajouter/modifier uniquement le dossier du plugin et son projet source, sans changer les dépendances des autres projets.
 3. Compiler et effectuer les tests pertinents du projet source. Copier le véritable résultat `.cs3` dans le dossier canonique. Pour un binaire importé non recompilé, indiquer explicitement son origine et les limites de vérification.
 4. Compléter `plugins/<ID>/README.md` : provenance, commandes de build, tests réellement exécutés, appareils testés, limites, état de la lecture Android TV. « Archive valide » ne signifie pas « lecture fonctionnelle ».
-5. Mettre à jour les éventuels alias déclarés, puis exécuter :
+5. Régénérer le catalogue puis exécuter les contrôles :
 
    ```sh
    python3 scripts/repository.py

@@ -33,7 +33,7 @@ Chaque projet source garde son propre Gradle et ses dépendances pour limiter le
 
 ## Contribuer
 
-Lire **[AGENTS.md](AGENTS.md)** puis **[la procédure d'ajout](docs/ADDING_PLUGINS.md)**. Toute modification du binaire nécessite une nouvelle version compilée. Les alias historiques à la racine sont conservés pour compatibilité ; les nouveaux plugins vont uniquement dans `plugins/<ID>/`.
+Lire **[AGENTS.md](AGENTS.md)** puis **[la procédure d'ajout](docs/ADDING_PLUGINS.md)**. Toute modification du binaire nécessite une nouvelle version compilée. Tous les plugins vont uniquement dans `plugins/<ID>/`.
 
 ```sh
 python3 scripts/repository.py
@@ -45,4 +45,4 @@ La CI applique les mêmes contrôles structurels sur les propositions et les pub
 
 ## Sources et historique
 
-Les sources exploitables d'Anime-Sama sont dans `sources/AnimeSama/`. `AnimeSama-Sources.zip` conserve l'archive initialement fournie et ne représente pas les mises à jour futures. `AnimeSama.cs3` à la racine reste un alias identique au binaire canonique pour les anciens liens.
+Les sources courantes d'Anime-Sama sont dans `sources/AnimeSama/`, et son unique binaire publié dans `plugins/AnimeSama/AnimeSama.cs3`. Les anciens fichiers racine ont été retirés ; ils restent récupérables dans l'historique Git. Les adresses d'installation `repo.json` et `plugins.json` sont conservées.
