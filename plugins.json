@@ -1,22 +1,22 @@
 [
   {
-    "url": "https://raw.githubusercontent.com/Spack-Jarrow-FR/cs3/main/AnimeSama.cs3",
+    "url": "https://raw.githubusercontent.com/Spack-Jarrow-FR/cs3/main/plugins/AnimeSama/AnimeSama.cs3",
     "status": 1,
     "version": 1,
-    "apiVersion": 1,
     "name": "Anime-Sama",
     "internalName": "AnimeSama",
     "authors": [
       "AnimeSamaCommunity"
     ],
     "description": "Catalogue Anime-Sama : saisons, épisodes, VF et VOSTFR.",
-    "repositoryUrl": null,
     "tvTypes": [
       "Anime",
       "AnimeMovie",
       "OVA"
     ],
     "language": "fr",
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/Spack-Jarrow-FR/cs3",
     "iconUrl": null,
     "fileSize": 29968,
     "fileHash": "sha256-32eef0dceaf5c544842a9068746b98993e41c3cb84d1980e99fadd5b1644b74f"

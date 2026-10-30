@@ -1,0 +1,10 @@
+{
+  "name": "cs3 — extensions Cloudstream",
+  "description": "Dépôt personnel de plugins Cloudstream, VF et VOSTFR.",
+  "owner": "Spack-Jarrow-FR",
+  "repository": "cs3",
+  "branch": "main",
+  "legacyAliases": {
+    "AnimeSama.cs3": "plugins/AnimeSama/AnimeSama.cs3"
+  }
+}

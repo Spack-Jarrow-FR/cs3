@@ -1,6 +1,6 @@
 {
-  "name": "Anime-Sama — dépôt personnel",
-  "description": "Extension Anime-Sama, VF et VOSTFR",
+  "name": "cs3 — extensions Cloudstream",
+  "description": "Dépôt personnel de plugins Cloudstream, VF et VOSTFR.",
   "manifestVersion": 1,
   "pluginLists": [
     "https://raw.githubusercontent.com/Spack-Jarrow-FR/cs3/main/plugins.json"
