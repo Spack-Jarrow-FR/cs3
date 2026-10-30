@@ -73,10 +73,6 @@ def generate(base_ref=None):
         entries.append({"url": f"{base}/{rel}", **{k: meta[k] for k in ("status", "version", "name", "internalName", "authors", "description", "tvTypes", "language")}, "apiVersion": 1, "repositoryUrl": f"https://github.com/{config['owner']}/{config['repository']}", "iconUrl": None, "fileSize": len(data), "fileHash": f"sha256-{sha}"})
     actual = {p.relative_to(ROOT).as_posix() for p in (ROOT / "plugins").rglob("*.cs3")}
     require(actual == binaries, f"Unregistered binaries: {sorted(actual - binaries)}")
-    for alias, target in sorted(config.get("legacyAliases", {}).items()):
-        require(alias == PurePosixPath(alias).name and alias.endswith(".cs3") and target in binaries, "Invalid legacy alias")
-        require((ROOT / alias).is_file() and (ROOT / alias).read_bytes() == (ROOT / target).read_bytes(), f"Stale legacy alias: {alias}")
-        sums.append(f"{hashlib.sha256((ROOT / alias).read_bytes()).hexdigest()}  {alias}\n")
     current = {e["internalName"]: e for e in entries}
     for old in previous_catalogue(base_ref):
         pid = old["internalName"]
