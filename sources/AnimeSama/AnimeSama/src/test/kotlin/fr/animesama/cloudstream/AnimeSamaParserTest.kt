@@ -1,1 +1,73 @@
+package fr.animesama.cloudstream
 
+import org.jsoup.Jsoup
+import org.junit.Assert.*
+import org.junit.Test
+
+class AnimeSamaParserTest {
+    @Test fun ignoresCommentedSeasonsAndScans() {
+        val doc = Jsoup.parse("""<script>
+            /* panneauAnime("Fausse saison", "saison99/vostfr"); */
+            function panneauAnime(nom, url) {}
+            panneauAnime("L'île du héros", "saison1/vostfr");
+            panneauScan("Manga", "scan/vf");
+            panneauAnime('L\'autre saison', 'saison2/vostfr');
+        </script>""")
+        val result = AnimeSamaParser.seasons(doc, "https://anime-sama.to/catalogue/exemple/")
+        assertEquals(2, result.size)
+        assertEquals("L'autre saison", result[1].title)
+        assertTrue(result[1].url.endsWith("/saison2/vostfr/"))
+    }
+
+    @Test fun keepsSparseMirrorIndicesAndAliases() {
+        val arrays = AnimeSamaParser.mirrors("""
+            // var eps9 = ['https://wrong.test'];
+            const eps1 = ['https://video.test/a?x=1,2', '', null, , 'https:\/\/video.test\/e',];
+            var eps2 = eps1;
+            var eps3 = ["https://video.test/other"];
+        """)
+        assertEquals(5, arrays.getValue(1).size)
+        assertNull(arrays.getValue(1)[2])
+        assertNull(arrays.getValue(1)[3])
+        assertEquals("https://video.test/e", arrays.getValue(1)[4])
+        assertEquals(arrays[1], arrays[2])
+        assertFalse(arrays.containsKey(9))
+    }
+
+    @Test fun numberingUsesTheLastResetAndPreservesSpecials() {
+        val result = AnimeSamaParser.labels("""
+            resetListe(); finirListe(1);
+            /* resetListe(); creerListe(1, 999); */
+            resetListe(); creerListe(62, 63); newSP("63.5"); creerListe(64, 65);
+        """, 5)
+        assertEquals(listOf(62, 63, null, 64, 65), result.map { it.number })
+        assertEquals("Épisode 63.5", result[2].title)
+    }
+
+    @Test fun numbersNormalSeasonsAndNamedFilms() {
+        assertEquals(listOf(1, 2, 3), AnimeSamaParser.labels("", 3).map { it.number })
+        val result = AnimeSamaParser.labels("""resetListe(); newSPF('Film : l\'aventure');""", 1)
+        assertEquals("Film : l'aventure", result.single().title)
+    }
+
+    @Test fun resolvesLanguageSwitchesFromDirectoryUrls() {
+        val doc = Jsoup.parse("""<a id="switchVF" href="../vf">VF</a><a id="switchVF2" href="../vf2">VF2</a><a id="switchVA" href="../va">VA</a>""")
+        val urls = AnimeSamaParser.languages(doc, "https://anime-sama.to/catalogue/titre/saison1/vostfr/")
+        assertEquals(3, urls.size)
+        assertEquals("https://anime-sama.to/catalogue/titre/saison1/vf/", urls[1])
+    }
+
+    @Test fun normalizesCardsAndExcludesScanOnlyWorks() {
+        val doc = Jsoup.parse("""
+            <div class="as-carte" data-nom="Titre" data-url="/catalogue/titre/">
+              <span class="as-badge">Anime</span><span class="as-badge">Scans</span>
+              <span class="as-drapeau"><img alt="VF"></span>
+            </div>
+            <div class="as-carte" data-nom="Scan" data-url="/catalogue/scan/"><span class="as-badge">Scans</span></div>
+        """)
+        val cards = AnimeSamaParser.cards(doc, "https://anime-sama.to/")
+        assertEquals(1, cards.size)
+        assertTrue(cards.single().dubbed)
+        assertEquals("https://anime-sama.to/catalogue/titre/", AnimeSamaParser.workUrl("https://anime-sama.to/catalogue/titre/saison3/vf/?x=y#episode=4"))
+    }
+}
