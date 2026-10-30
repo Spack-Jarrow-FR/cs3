@@ -1,0 +1,17 @@
+{
+  "internalName": "AnimeSama",
+  "name": "Anime-Sama",
+  "version": 1,
+  "authors": [
+    "AnimeSamaCommunity"
+  ],
+  "description": "Catalogue Anime-Sama : saisons, épisodes, VF et VOSTFR.",
+  "language": "fr",
+  "tvTypes": [
+    "Anime",
+    "AnimeMovie",
+    "OVA"
+  ],
+  "status": 1,
+  "sourceDirectory": "sources/AnimeSama"
+}
