@@ -1,0 +1,29 @@
+name: Repository checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verifier le catalogue et les versions
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE_REF" ] && [ "$BASE_REF" != '0000000000000000000000000000000000000000' ]; then
+            python scripts/repository.py --check --base-ref "$BASE_REF"
+          else
+            python scripts/repository.py --check
+          fi
+      - name: Tester les contraintes de publication
+        run: python -m unittest discover -s tests -v
