@@ -20,5 +20,27 @@
     "iconUrl": null,
     "fileSize": 29968,
     "fileHash": "sha256-32eef0dceaf5c544842a9068746b98993e41c3cb84d1980e99fadd5b1644b74f"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/Spack-Jarrow-FR/cs3/main/plugins/CoflixGold/CoflixGold.cs3",
+    "status": 1,
+    "version": 18,
+    "name": "Coflix Gold",
+    "internalName": "CoflixGold",
+    "authors": [
+      "Spack-Jarrow-FR"
+    ],
+    "description": "Films, séries et animation Coflix ; VF ou VOSTFR prioritaire avec repli, badges DUB/SUB et préparation vidéo automatique sur TV.",
+    "tvTypes": [
+      "Movie",
+      "TvSeries",
+      "AnimeMovie"
+    ],
+    "language": "fr",
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/Spack-Jarrow-FR/cs3",
+    "iconUrl": null,
+    "fileSize": 88979,
+    "fileHash": "sha256-132f3772c91de8a2e0c965837a03f0359a38a84ba48407785a772bd54dc5eb8f"
   }
 ]
