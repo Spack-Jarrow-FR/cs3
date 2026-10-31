@@ -1,1 +1,2 @@
+132f3772c91de8a2e0c965837a03f0359a38a84ba48407785a772bd54dc5eb8f  plugins/CoflixGold/CoflixGold.cs3
 32eef0dceaf5c544842a9068746b98993e41c3cb84d1980e99fadd5b1644b74f  plugins/AnimeSama/AnimeSama.cs3

@@ -1,0 +1,17 @@
+{
+  "internalName": "CoflixGold",
+  "name": "Coflix Gold",
+  "version": 18,
+  "authors": [
+    "Spack-Jarrow-FR"
+  ],
+  "description": "Films, séries et animation Coflix ; VF ou VOSTFR prioritaire avec repli, badges DUB/SUB et préparation vidéo automatique sur TV.",
+  "language": "fr",
+  "tvTypes": [
+    "Movie",
+    "TvSeries",
+    "AnimeMovie"
+  ],
+  "status": 1,
+  "sourceDirectory": "sources/CoflixGold"
+}
