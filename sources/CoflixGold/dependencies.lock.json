@@ -1,0 +1,77 @@
+[
+  {
+    "file": "kotlin-compiler.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.0/kotlin-compiler-embeddable-2.3.0.jar",
+    "sha256": "8dbd882fa58c3d17e683a27390288315f8b490f8e3e3b1be4dc3e280d37e285a"
+  },
+  {
+    "file": "kotlin-stdlib.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.3.0/kotlin-stdlib-2.3.0.jar",
+    "sha256": "887587c91713250ad52fe14ad9166d042c33835049890e9437f355ffc5a195b1"
+  },
+  {
+    "file": "kotlin-script-runtime.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-script-runtime/2.3.0/kotlin-script-runtime-2.3.0.jar",
+    "sha256": "db826961371d6605318d9c4e4bfcdbfac94c3a0892cdcabd55224870fead57f1"
+  },
+  {
+    "file": "kotlin-reflect.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar",
+    "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203"
+  },
+  {
+    "file": "coroutines.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.10.2/kotlinx-coroutines-core-jvm-1.10.2.jar",
+    "sha256": "5ca175b38df331fd64155b35cd8cae1251fa9ee369709b36d42e0a288ccce3fd"
+  },
+  {
+    "file": "annotations.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.jar",
+    "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+  },
+  {
+    "file": "jsoup.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.18.3/jsoup-1.18.3.jar",
+    "sha256": "5be1ccd3228ae5fd6eed1bd6d827bac2bc65b91c20e9957d16ea65f739f15302"
+  },
+  {
+    "file": "android.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/google/android/android/4.1.1.4/android-4.1.1.4.jar",
+    "sha256": "84072541cbb711eff89f7277100ff854929a446dba7ceb1b195c340e0b4fd3cb"
+  },
+  {
+    "file": "r8.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.7.18/r8-8.7.18.jar",
+    "sha256": "58366f77067207c39a17d469de7b05701d2877212a9c55201bcb0af43e59e903"
+  },
+  {
+    "file": "nicehttp.jar",
+    "url": "https://jitpack.io/com/github/Blatzar/NiceHttp/0.4.11/NiceHttp-0.4.11.jar",
+    "sha256": "7983cf5110a24538aa4ab451ed8736d19092c8e354354abf1a9b1a0886360c8b"
+  },
+  {
+    "file": "okhttp.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/4.12.0/okhttp-4.12.0.jar",
+    "sha256": "b1050081b14bb7a3a7e55a4d3ef01b5dcfabc453b4573a4fc019767191d5f4e0"
+  },
+  {
+    "file": "jackson-annotations.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.13.1/jackson-annotations-2.13.1.jar",
+    "sha256": "ab607939d288e22bff4cb97acc6b25e841d82681f2bc40ce67bb35cb0ffdb06d"
+  },
+  {
+    "file": "json.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/json/json/20231013/json-20231013.jar",
+    "sha256": "0f18192df289114e17aa1a0d0a7f8372cc9f5c7e4f7e39adcf8906fe714fa7d3"
+  },
+  {
+    "file": "cs-library.aar",
+    "url": "https://jitpack.io/com/github/recloudstream/cloudstream/library-android/v4.8.0/library-android-v4.8.0.aar",
+    "sha256": "c15283dcf40055e4e747aeb6d8ae000dbf66d6a7566cca90e8d68f01020d3a49"
+  },
+  {
+    "file": "classes.jar",
+    "url": "https://github.com/recloudstream/cloudstream/releases/download/pre-release/classes.jar",
+    "sha256": "03ee1dee29b6a51fc704793712fc881ec7f0e85051d02b623834a0c2ed76215c"
+  }
+]
