@@ -29,7 +29,7 @@ class AnimeSamaProvider : MainAPI() {
     )
 
     private val requests = Semaphore(6)
-    private data class Snapshot(val document: Document, val mirrors: Map<Int, List<String?>>)
+    private data class Snapshot(val document: Document, val script: String, val mirrors: Map<Int, List<String?>>, val token: String?)
     private data class CachedSnapshot(val time: Long, val value: Snapshot)
     private val cache = linkedMapOf<String, CachedSnapshot>()
 
@@ -79,18 +79,25 @@ class AnimeSamaProvider : MainAPI() {
             cache[pageUrl]?.takeIf { System.currentTimeMillis() - it.time < 5 * 60_000 }?.let { return it.value }
         }
         val doc = document(pageUrl)
-        val src = doc.select("script[src]").firstOrNull {
-            it.attr("src").substringBefore('?').endsWith("episodes.js")
-        }?.attr("src") ?: throw ErrorLoadingException("Liste d’épisodes introuvable sur cette page.")
-        val scriptUrl = AnimeSamaParser.resolve(pageUrl, src) ?: throw ErrorLoadingException("Adresse de la liste invalide.")
-        val script = requests.withPermit {
-            val response = app.get(scriptUrl, headers = headers(pageUrl), timeout = 25)
-            if (response.code !in 200..299) throw ErrorLoadingException("Liste d’épisodes inaccessible (HTTP ${response.code}).")
-            response.text
+        val script = AnimeSamaParser.inlineScript(doc)
+        val token = AnimeSamaParser.episodeToken(script)
+        val inlineMirrors = AnimeSamaParser.mirrors(script)
+        val mirrors = if (inlineMirrors.values.any { slots -> slots.any { !it.isNullOrBlank() } }) {
+            inlineMirrors
+        } else {
+            val src = doc.select("script[src]").firstOrNull {
+                it.attr("src").substringBefore('?').endsWith("episodes.js")
+            }?.attr("src") ?: throw ErrorLoadingException("Liste d’épisodes introuvable sur cette page.")
+            val scriptUrl = AnimeSamaParser.resolve(pageUrl, src) ?: throw ErrorLoadingException("Adresse de la liste invalide.")
+            val legacyScript = requests.withPermit {
+                val response = app.get(scriptUrl, headers = headers(pageUrl), timeout = 25)
+                if (response.code !in 200..299) throw ErrorLoadingException("Liste d’épisodes inaccessible (HTTP ${response.code}).")
+                response.text
+            }
+            AnimeSamaParser.mirrors(legacyScript)
         }
-        val mirrors = AnimeSamaParser.mirrors(script)
         if (mirrors.values.all { it.isEmpty() }) throw ErrorLoadingException("Aucun épisode publié pour cette version.")
-        val result = Snapshot(doc, mirrors)
+        val result = Snapshot(doc, script, mirrors, token)
         synchronized(cache) {
             cache[pageUrl] = CachedSnapshot(System.currentTimeMillis(), result)
             while (cache.size > 80) cache.remove(cache.keys.first())
@@ -117,10 +124,10 @@ class AnimeSamaProvider : MainAPI() {
             versions.map { pageUrl -> async {
                 val data = if (pageUrl == entry.url) first else available { snapshot(pageUrl) }
                     ?: return@async emptyList<Pair<DubStatus, Episode>>()
-                val count = data.mirrors[1]?.size ?: data.mirrors.values.maxOfOrNull { it.size } ?: 0
+                val count = data.mirrors.values.maxOfOrNull { it.size } ?: 0
                 val language = URI(pageUrl).path.trimEnd('/').substringAfterLast('/').uppercase()
                 val dubStatus = if (language.startsWith("VF")) DubStatus.Dubbed else DubStatus.Subbed
-                AnimeSamaParser.labels(AnimeSamaParser.inlineScript(data.document), count).mapIndexedNotNull { index, label ->
+                AnimeSamaParser.labels(data.script, count).mapIndexedNotNull { index, label ->
                     if (data.mirrors.values.none { !it.getOrNull(index).isNullOrBlank() }) return@mapIndexedNotNull null
                     dubStatus to newEpisode(AnimeSamaEpisodeData(pageUrl, index)) {
                         name = "${label.title} · $language"
@@ -158,16 +165,40 @@ class AnimeSamaProvider : MainAPI() {
     ): Boolean {
         val episode = try { mapper.readValue(data, AnimeSamaEpisodeData::class.java) }
             catch (_: Exception) { throw ErrorLoadingException("Données d’épisode invalides.") }
-        if (episode.index < 0 || AnimeSamaParser.workUrl(episode.pageUrl) == null) return false
+        val page = try { URI(episode.pageUrl) } catch (_: IllegalArgumentException) { return false }
+            catch (_: java.net.URISyntaxException) { return false }
+        if (episode.index < 0 || AnimeSamaParser.workUrl(episode.pageUrl) == null ||
+            page.scheme != "https" || !URI(mainUrl).host.equals(page.host, ignoreCase = true) ||
+            page.userInfo != null || page.port !in listOf(-1, 443)) return false
         val snapshot = snapshot(episode.pageUrl)
-        val links = snapshot.mirrors.toSortedMap().values.mapNotNull { it.getOrNull(episode.index) }
-            .mapNotNull { AnimeSamaParser.resolve(episode.pageUrl, it) }.distinct()
+        val slots = snapshot.mirrors.toSortedMap().values.mapNotNull { it.getOrNull(episode.index) }.distinct()
         var emitted = false
+        var rateLimited = false
         val seen = mutableSetOf<String>()
+        val seenPlayers = mutableSetOf<String>()
         val emit: (ExtractorLink) -> Unit = { link ->
             if (seen.add(link.url)) { emitted = true; callback(link) }
         }
-        for (link in links) {
+        for (slot in slots) {
+            val id = AnimeSamaParser.linkId(slot)
+            val link = if (id == null) {
+                AnimeSamaParser.resolve(episode.pageUrl, slot)
+            } else {
+                val token = snapshot.token ?: continue
+                if (rateLimited) continue
+                available {
+                    requests.withPermit {
+                        val query = URLEncoder.encode(token, "UTF-8")
+                        val response = app.get("$mainUrl/api/lien.php?j=$query&l=$id", headers = headers(episode.pageUrl), timeout = 25)
+                        if (response.code == 429) rateLimited = true
+                        if (response.code !in 200..299) return@withPermit null
+                        val url = mapper.readTree(response.text).path("u").asText()
+                        url.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+                            ?.let { AnimeSamaParser.resolve(episode.pageUrl, it) }
+                    }
+                }
+            } ?: continue
+            if (!seenPlayers.add(link)) continue
             available {
                 val path = URI(link).path.orEmpty().lowercase()
                 if (path.endsWith(".mp4") || path.endsWith(".m3u8") || path.endsWith(".mpd")) {
@@ -175,6 +206,7 @@ class AnimeSamaProvider : MainAPI() {
                 } else loadExtractor(link, episode.pageUrl, subtitleCallback, emit)
             }
         }
+        if (!emitted && rateLimited) throw ErrorLoadingException("Anime-Sama limite les demandes de lecteurs. Réessaie dans quelques minutes.")
         if (!emitted) throw ErrorLoadingException("Aucun lecteur disponible. Essaie une autre version ou mets Cloudstream à jour.")
         return true
     }
