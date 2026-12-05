@@ -1,6 +1,6 @@
 # Anime-Sama
 
-- ID : `AnimeSama` ; version publiée : `1`.
+- ID : `AnimeSama` ; version courante : `2`.
 - Provenance : fichier et sources de l'archive `AnimeSama-Cloudstream.zip` fournie par l'utilisateur dans cette conversation. Attribution conservée : `AnimeSamaCommunity`.
 - Sources courantes : `sources/AnimeSama/` ; licence conservée dans ce projet source.
 - SHA-256 du binaire original : `32eef0dceaf5c544842a9068746b98993e41c3cb84d1980e99fadd5b1644b74f`.
@@ -16,10 +16,9 @@ chmod +x gradlew
 
 Consulter `docs/ADDING_PLUGINS.md` pour la copie du résultat, la version et la génération du catalogue. Le projet original dépend de l'API Cloudstream `pre-release` ; le build n'est pas entièrement figé.
 
-## Vérifications et limites
+## Version 2
 
-- Réorganisation : le binaire a été conservé à l'identique, sans recompilation ni modification du code Kotlin.
-- Intégrité ZIP, manifeste, signature d'en-tête DEX, taille et empreinte contrôlées par le générateur.
-- Historique rapporté par l'utilisateur : installation locale et lecture fonctionnelles sur sa première TV après correction de l'autorisation de stockage.
-- Sur le Chromecast Android TV 14 : échec confirmé de l'installation locale avec `Writable dex file … is not allowed`. Installation par dépôt et lecture sur ce Chromecast **à confirmer par l'utilisateur**.
-- Les anciens résultats de compilation et de tests mentionnés dans l'archive sont historiques. Ils n'ont pas été réexécutés lors de cette réorganisation.
+- Lit les listes incluses dans les pages de saison et récupère les lecteurs de l'épisode choisi. Le format historique `episodes.js` reste pris en charge.
+- Binaire compilé avec Kotlin 2.1.0 et D8 8.7.18 avec l'API Cloudstream pre-release. Sept tests JUnit ont réussi.
+- Sur les pages de la première saga de One Piece, le code détecte 61 épisodes en VF et 61 en VOSTFR. Le site renvoie un lecteur pour le premier épisode VOSTFR.
+- Le serveur Windows propose le binaire v2 en remplacement de la v1. Installation et lecture de la v2 sur Chromecast à confirmer.
