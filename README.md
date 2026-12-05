@@ -4,15 +4,11 @@ Dépôt personnel organisé pour distribuer plusieurs extensions. Le catalogue c
 
 ## Installer dans Cloudstream
 
-Dans **Paramètres → Extensions → Ajouter un dépôt**, saisis :
-
-```text
-https://raw.githubusercontent.com/Spack-Jarrow-FR/cs3/main/repo.json
-```
-
-Ouvre ensuite le dépôt **cs3 — extensions Cloudstream**, télécharge le plugin et sélectionne-le depuis l'accueil. Le lien d'installation existant est conservé.
-
-L'installation par dépôt vise à éviter l'erreur de chargement des fichiers locaux rencontrée sur un Chromecast Android TV 14. Son fonctionnement sur cet appareil reste à confirmer. Les vérifications du catalogue ne constituent pas un test de lecture vidéo.
+Le dépôt GitHub privé conserve les sources et les binaires compilés. Pour la TV,
+copier les `.cs3` voulus dans le dossier `plugins` du serveur local Windows, puis
+ajouter dans **Paramètres → Extensions → Ajouter un dépôt** l'adresse `repo.json`
+affichée par ce serveur. Pour une mise à jour, remplacer le fichier existant et
+actualiser le dépôt local.
 
 ## Organisation
 

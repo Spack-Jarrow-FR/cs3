@@ -12,16 +12,15 @@
 
 ## Commit cohérent
 
-Livrer ensemble les sources, le binaire, les métadonnées, les notes et les trois fichiers générés. Une PR est la voie habituelle ; une publication directe doit correspondre à la demande de l'utilisateur. Ne pas effectuer plusieurs commits sur `main` qui exposeraient temporairement un catalogue pointant vers un fichier absent.
+Livrer ensemble les sources, le binaire, les métadonnées, les notes et les trois fichiers générés. Sauvegarder chaque version livrée sur `main` via une PR, y compris les versions destinées au serveur Windows local. Ne pas effectuer plusieurs commits sur `main` qui exposeraient temporairement un catalogue pointant vers un fichier absent.
 
 Le workflow `Repository checks` s'exécute sur les pushes et les PR. Son job de validation a seulement la permission `contents: read`. Il utilise le commit précédent pour un push et la base de la PR pour vérifier les versions et la conservation du catalogue. La CI ne configure pas de protection de branche et ne compile pas les plugins.
 
 ## Vérification après publication
 
-1. Ouvrir l'URL publique stable : `https://raw.githubusercontent.com/Spack-Jarrow-FR/cs3/main/repo.json`.
-2. Ouvrir l'URL `pluginLists` puis celle du `.cs3`. Vérifier que les réponses publiques ne demandent pas de connexion et que le binaire téléchargé correspond à `fileHash` et `fileSize`.
-3. Actualiser le dépôt dans Cloudstream. Installer l'extension, sélectionner la source et tester la lecture sur l'appareil cible.
-4. Si l'appareil n'est pas disponible, indiquer « catalogue publié, installation et lecture non vérifiées ».
+1. Vérifier dans le dépôt privé, avec un accès authentifié, que `main` contient les sources, les métadonnées, le catalogue et le `.cs3` attendu.
+2. Comparer l'empreinte et la taille du binaire distant à `fileHash` et `fileSize`.
+3. Pour la TV, remplacer le `.cs3` sur le PC, puis actualiser le dépôt local dans Cloudstream. Tester l'installation et la lecture sur l'appareil cible si disponible.
 
 ## Revenir sur une régression
 
@@ -29,4 +28,4 @@ Conserver l'historique Git et ne pas forcer les références. Pour redistribuer 
 
 ## Compatibilité historique
 
-`repo.json` et `plugins.json` restent à la racine sur `main`. Ce sont les adresses d'installation stables. Les copies historiques `AnimeSama.cs3` et `AnimeSama-Sources.zip` ont été retirées de la racine lors du nettoyage ; l'historique Git conserve les anciennes versions. Le catalogue pointe vers le binaire canonique dans `plugins/AnimeSama/`. Toute autre migration d'URL doit prévoir une compatibilité explicite.
+`repo.json` et `plugins.json` restent à la racine sur `main`. Ces chemins restent stables pour le catalogue versionné du dépôt privé. Les copies historiques `AnimeSama.cs3` et `AnimeSama-Sources.zip` ont été retirées de la racine lors du nettoyage ; l'historique Git conserve les anciennes versions. Le catalogue pointe vers le binaire canonique dans `plugins/AnimeSama/`. Toute autre migration d'URL doit prévoir une compatibilité explicite.

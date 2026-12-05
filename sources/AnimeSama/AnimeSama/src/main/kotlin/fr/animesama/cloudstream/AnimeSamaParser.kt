@@ -70,6 +70,19 @@ internal object AnimeSamaParser {
             .filter { language.matches(URI(it).path.trimEnd('/').substringAfterLast('/')) }
             .map { it.trimEnd('/') + "/" }.distinct()
 
+    fun episodeToken(script: String): String? {
+        val tokens = tokenize(script)
+        return tokens.windowed(3).firstNotNullOfOrNull { (name, equals, value) ->
+            value.text.takeIf {
+                !name.string && name.text == "epsJeton" && !equals.string &&
+                    equals.text == "=" && value.string && it.isNotBlank()
+            }
+        }
+    }
+
+    fun linkId(slot: String): String? =
+        slot.removePrefix("lien:").takeIf { slot.startsWith("lien:") && it.isNotEmpty() && it.all { c -> c in '0'..'9' } }
+
     /** Keep empty slots: removing one would shift every following episode. */
     fun mirrors(script: String): Map<Int, List<String?>> {
         val tokens = tokenize(script)
@@ -85,7 +98,7 @@ internal object AnimeSamaParser {
             var slot: String? = null
             var hasValue = false
             var j = i + 3
-            while (j < tokens.size && tokens[j].text != "]") {
+            while (j < tokens.size && (tokens[j].string || tokens[j].text != "]")) {
                 val token = tokens[j]
                 when {
                     token.text == "," && !token.string -> { values += slot; slot = null; hasValue = false }

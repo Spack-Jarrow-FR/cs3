@@ -4,7 +4,7 @@ Ces règles s'appliquent à tout le dépôt. Lire aussi `docs/ADDING_PLUGINS.md`
 
 ## Invariants
 
-- Conserver les adresses publiques `main/repo.json` et `main/plugins.json`. Ne pas renommer le dépôt, la branche publiée ni un `internalName` existant pendant un ajout.
+- Conserver les chemins `main/repo.json` et `main/plugins.json`. Ne pas renommer le dépôt, la branche publiée ni un `internalName` existant pendant un ajout.
 - Un plugin = `plugins/<ID>/plugin.json`, `<ID>.cs3`, `README.md` et un projet source autonome dans `sources/<ID>/`. L'ID doit correspondre exactement au nom du dossier et au champ `name` du manifeste embarqué.
 - `repository.json` décrit l'hébergement ; `plugin.json` décrit le plugin. `repo.json`, `plugins.json` et `SHA256SUMS.txt` sont générés : ne pas les éditer manuellement.
 - Toute modification du binaire exige une version entière strictement supérieure dans le projet source, le manifeste compilé et `plugin.json`. Ne jamais corriger seulement le JSON ni réemballer le manifeste d'un ancien binaire pour simuler une compilation.
@@ -27,7 +27,7 @@ Ces règles s'appliquent à tout le dépôt. Lire aussi `docs/ADDING_PLUGINS.md`
    ```
 
 6. Examiner le diff : catalogue complet, URLs directes HTTPS, empreintes/taille issues du binaire, aucun fichier parasite, aucun changement d'un autre plugin. Suivre `docs/RELEASING.md`.
-7. Livrer les sources, le binaire et le catalogue dans un seul commit cohérent. Par défaut, ouvrir une PR ; si l'utilisateur autorise la publication directe, publier puis vérifier les fichiers publics. Une validation locale seule ne prouve pas la publication.
+7. Sauvegarder systématiquement dans le dépôt GitHub privé `Spack-Jarrow-FR/cs3` chaque version livrée, y compris si elle est destinée au serveur Windows local. Intégrer les sources, le binaire compilé, les métadonnées et le catalogue dans un seul commit sur `main` via une PR. Vérifier le commit distant avec un accès authentifié. En cas de blocage GitHub, signaler que la sauvegarde reste en attente.
 
 ## Android TV 14
 

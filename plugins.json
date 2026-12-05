@@ -2,7 +2,7 @@
   {
     "url": "https://raw.githubusercontent.com/Spack-Jarrow-FR/cs3/main/plugins/AnimeSama/AnimeSama.cs3",
     "status": 1,
-    "version": 1,
+    "version": 2,
     "name": "Anime-Sama",
     "internalName": "AnimeSama",
     "authors": [
@@ -18,8 +18,8 @@
     "apiVersion": 1,
     "repositoryUrl": "https://github.com/Spack-Jarrow-FR/cs3",
     "iconUrl": null,
-    "fileSize": 29968,
-    "fileHash": "sha256-32eef0dceaf5c544842a9068746b98993e41c3cb84d1980e99fadd5b1644b74f"
+    "fileSize": 32306,
+    "fileHash": "sha256-27506052f4a748c224be1cdc720d149805fed7e41905c8cc4e00c62cb9d2d4e7"
   },
   {
     "url": "https://raw.githubusercontent.com/Spack-Jarrow-FR/cs3/main/plugins/CoflixGold/CoflixGold.cs3",

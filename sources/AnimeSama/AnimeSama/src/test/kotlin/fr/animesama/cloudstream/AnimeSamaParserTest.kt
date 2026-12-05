@@ -44,6 +44,23 @@ class AnimeSamaParserTest {
         assertEquals("Épisode 63.5", result[2].title)
     }
 
+    @Test fun readsInlineEpisodeReferencesAndThePageToken() {
+        val doc = Jsoup.parse("""<script>
+            /* var epsJeton = "obsolete"; */
+            var eps1 = ["lien:101", "", "lien:103"];
+            var eps2 = ["lien:201", "lien:202"];
+            var epsJeton = "test+token/=";
+            resetListe(); finirListe(1);
+        </script>""")
+        val script = AnimeSamaParser.inlineScript(doc)
+        val mirrors = AnimeSamaParser.mirrors(script)
+        assertEquals(listOf("lien:101", null, "lien:103"), mirrors[1])
+        assertEquals("202", AnimeSamaParser.linkId(mirrors.getValue(2)[1]!!))
+        assertNull(AnimeSamaParser.linkId("lien:3&param=value"))
+        assertEquals("test+token/=", AnimeSamaParser.episodeToken(script))
+        assertEquals(listOf(1, 2, 3), AnimeSamaParser.labels(script, 3).map { it.number })
+    }
+
     @Test fun numbersNormalSeasonsAndNamedFilms() {
         assertEquals(listOf(1, 2, 3), AnimeSamaParser.labels("", 3).map { it.number })
         val result = AnimeSamaParser.labels("""resetListe(); newSPF('Film : l\'aventure');""", 1)
