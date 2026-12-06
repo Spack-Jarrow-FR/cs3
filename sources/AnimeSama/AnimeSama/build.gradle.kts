@@ -1,4 +1,4 @@
-version = 2
+version = 3
 cloudstream {
     description = "Catalogue Anime-Sama : saisons, épisodes, VF et VOSTFR."
     authors = listOf("AnimeSamaCommunity")
