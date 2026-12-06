@@ -19,6 +19,19 @@ class AnimeSamaParserTest {
         assertTrue(result[1].url.endsWith("/saison2/vostfr/"))
     }
 
+    @Test fun parsesSeasonScriptsIndependently() {
+        val doc = Jsoup.parse("""<script>var apostrophe = /'/g;</script>
+            <script>
+                /* panneauAnime("Masquée", "saison99/vostfr"); */
+                panneauAnime("Saison 1", "saison1/vostfr");
+                panneauAnime("Saison 2", "saison2/vostfr");
+                panneauScan("Scans", "scan/vf");
+            </script>""")
+        val seasons = AnimeSamaParser.seasons(doc, "https://anime-sama.to/catalogue/ao-ashi/")
+        assertEquals(listOf("Saison 1", "Saison 2"), seasons.map { it.title })
+        assertTrue(seasons.last().url.endsWith("/saison2/vostfr/"))
+    }
+
     @Test fun keepsSparseMirrorIndicesAndAliases() {
         val arrays = AnimeSamaParser.mirrors("""
             // var eps9 = ['https://wrong.test'];
