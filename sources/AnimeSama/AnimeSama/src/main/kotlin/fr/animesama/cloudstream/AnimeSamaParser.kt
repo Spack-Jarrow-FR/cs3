@@ -52,13 +52,16 @@ internal object AnimeSamaParser {
             val url = resolve(base, a.attr("href")) ?: continue
             if (language.matches(URI(url).path.trimEnd('/').substringAfterLast('/'))) result += SeasonEntry(a.text(), url.trimEnd('/') + "/")
         }
-        val tokens = tokenize(inlineScript(document))
-        for (i in 0 until (tokens.size - 5).coerceAtLeast(0)) {
-            if (tokens[i].text == "panneauAnime" && tokens[i + 1].text == "(" && tokens[i + 2].string &&
-                tokens[i + 3].text == "," && tokens[i + 4].string && tokens[i + 5].text == ")") {
-                val url = resolve(base, tokens[i + 4].text) ?: continue
-                if (language.matches(URI(url).path.trimEnd('/').substringAfterLast('/'))) {
-                    result += SeasonEntry(tokens[i + 2].text, url.trimEnd('/') + "/")
+        // A JavaScript literal in another script must not hide these calls.
+        for (script in document.select("script:not([src])")) {
+            val tokens = tokenize(script.data())
+            for (i in 0 until (tokens.size - 5).coerceAtLeast(0)) {
+                if (!tokens[i].string && tokens[i].text == "panneauAnime" && tokens[i + 1].text == "(" && tokens[i + 2].string &&
+                    tokens[i + 3].text == "," && tokens[i + 4].string && tokens[i + 5].text == ")") {
+                    val url = resolve(base, tokens[i + 4].text) ?: continue
+                    if (language.matches(URI(url).path.trimEnd('/').substringAfterLast('/'))) {
+                        result += SeasonEntry(tokens[i + 2].text, url.trimEnd('/') + "/")
+                    }
                 }
             }
         }
