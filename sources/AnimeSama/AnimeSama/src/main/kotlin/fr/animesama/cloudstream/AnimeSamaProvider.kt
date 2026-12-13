@@ -16,7 +16,7 @@ import org.jsoup.nodes.Document
 data class AnimeSamaEpisodeData(val pageUrl: String, val index: Int)
 
 class AnimeSamaProvider : MainAPI() {
-    override var mainUrl = "https://anime-sama.to"
+    @Volatile override var mainUrl = AnimeSamaParser.DEFAULT_SITE
     override var name = "Anime-Sama"
     override var lang = "fr"
     override val hasMainPage = true
@@ -111,7 +111,7 @@ class AnimeSamaProvider : MainAPI() {
     } catch (e: Exception) { logError(e); null }
 
     override suspend fun load(url: String): LoadResponse = coroutineScope {
-        val workUrl = AnimeSamaParser.workUrl(fixUrl(url)) ?: throw ErrorLoadingException("Adresse d’œuvre invalide.")
+        val workUrl = AnimeSamaParser.catalogueOnSite(fixUrl(url), mainUrl)?.let(AnimeSamaParser::workUrl) ?: throw ErrorLoadingException("Adresse d’œuvre invalide.")
         val doc = document(workUrl)
         val title = doc.selectFirst("#titreOeuvre")?.text()?.takeIf { it.isNotBlank() }
             ?: throw ErrorLoadingException("Fiche introuvable. Vérifie l’accès au site.")
@@ -165,12 +165,10 @@ class AnimeSamaProvider : MainAPI() {
     ): Boolean {
         val episode = try { mapper.readValue(data, AnimeSamaEpisodeData::class.java) }
             catch (_: Exception) { throw ErrorLoadingException("Données d’épisode invalides.") }
-        val page = try { URI(episode.pageUrl) } catch (_: IllegalArgumentException) { return false }
-            catch (_: java.net.URISyntaxException) { return false }
-        if (episode.index < 0 || AnimeSamaParser.workUrl(episode.pageUrl) == null ||
-            page.scheme != "https" || !URI(mainUrl).host.equals(page.host, ignoreCase = true) ||
-            page.userInfo != null || page.port !in listOf(-1, 443)) return false
-        val snapshot = snapshot(episode.pageUrl)
+        if (episode.index < 0) return false
+        val site = mainUrl
+        val pageUrl = AnimeSamaParser.catalogueOnSite(episode.pageUrl, site) ?: return false
+        val snapshot = snapshot(pageUrl)
         val slots = snapshot.mirrors.toSortedMap().values.mapNotNull { it.getOrNull(episode.index) }.distinct()
         var emitted = false
         var rateLimited = false
@@ -182,19 +180,19 @@ class AnimeSamaProvider : MainAPI() {
         for (slot in slots) {
             val id = AnimeSamaParser.linkId(slot)
             val link = if (id == null) {
-                AnimeSamaParser.resolve(episode.pageUrl, slot)
+                AnimeSamaParser.resolve(pageUrl, slot)
             } else {
                 val token = snapshot.token ?: continue
                 if (rateLimited) continue
                 available {
                     requests.withPermit {
                         val query = URLEncoder.encode(token, "UTF-8")
-                        val response = app.get("$mainUrl/api/lien.php?j=$query&l=$id", headers = headers(episode.pageUrl), timeout = 25)
+                        val response = app.get("$site/api/lien.php?j=$query&l=$id", headers = headers(pageUrl), timeout = 25)
                         if (response.code == 429) rateLimited = true
                         if (response.code !in 200..299) return@withPermit null
                         val url = mapper.readTree(response.text).path("u").asText()
                         url.takeIf { it.startsWith("https://") || it.startsWith("http://") }
-                            ?.let { AnimeSamaParser.resolve(episode.pageUrl, it) }
+                            ?.let { AnimeSamaParser.resolve(pageUrl, it) }
                     }
                 }
             } ?: continue
@@ -202,8 +200,8 @@ class AnimeSamaProvider : MainAPI() {
             available {
                 val path = URI(link).path.orEmpty().lowercase()
                 if (path.endsWith(".mp4") || path.endsWith(".m3u8") || path.endsWith(".mpd")) {
-                    emit(newExtractorLink(name, name, link) { referer = episode.pageUrl })
-                } else loadExtractor(link, episode.pageUrl, subtitleCallback, emit)
+                    emit(newExtractorLink(name, name, link) { referer = pageUrl })
+                } else loadExtractor(link, pageUrl, subtitleCallback, emit)
             }
         }
         if (!emitted && rateLimited) throw ErrorLoadingException("Anime-Sama limite les demandes de lecteurs. Réessaie dans quelques minutes.")

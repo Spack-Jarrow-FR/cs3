@@ -13,6 +13,29 @@ internal object AnimeSamaParser {
     private data class Token(val text: String, val string: Boolean = false)
     private val language = Regex("(?:vf[0-9]*|vostfr)", RegexOption.IGNORE_CASE)
 
+    const val DEFAULT_SITE = "https://anime-sama.tv"
+
+    fun siteOrigin(value: String): String? {
+        val input = value.trim()
+        if (input.isEmpty()) return null
+        val uri = runCatching { URI(if ("://" in input) input else "https://$input") }.getOrNull()
+            ?: return null
+        val host = uri.host?.lowercase() ?: return null
+        if (!uri.scheme.equals("https", true) || !host.contains('.') || host.all { it.isDigit() || it == '.' } ||
+            uri.userInfo != null || uri.port !in listOf(-1, 443) ||
+            uri.rawPath !in listOf("", "/") || uri.rawQuery != null || uri.rawFragment != null) return null
+        return "https://$host"
+    }
+
+    // Favorites and episode data may still contain the former domain.
+    fun catalogueOnSite(value: String, site: String): String? {
+        val uri = runCatching { URI(value) }.getOrNull() ?: return null
+        val path = uri.rawPath ?: return null
+        if (!path.startsWith("/catalogue/") || !path.split('/').getOrNull(2).orEmpty().matches(Regex("[a-zA-Z0-9_-]+")) ||
+            path != uri.normalize().rawPath || uri.userInfo != null) return null
+        return site + path
+    }
+
     fun resolve(base: String, value: String): String? = try {
         URI(base).resolve(value.trim()).let { uri ->
             uri.takeIf { it.scheme in listOf("https", "http") && !it.host.isNullOrBlank() }?.toString()
