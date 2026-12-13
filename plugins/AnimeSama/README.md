@@ -1,6 +1,6 @@
 # Anime-Sama
 
-- ID : `AnimeSama` ; version courante : `3`.
+- ID : `AnimeSama` ; version courante : `4`.
 - Provenance : fichier et sources de l'archive `AnimeSama-Cloudstream.zip` fournie par l'utilisateur dans cette conversation. Attribution conservée : `AnimeSamaCommunity`.
 - Sources courantes : `sources/AnimeSama/` ; licence conservée dans ce projet source.
 - SHA-256 du binaire original : `32eef0dceaf5c544842a9068746b98993e41c3cb84d1980e99fadd5b1644b74f`.
@@ -29,3 +29,10 @@ Consulter `docs/ADDING_PLUGINS.md` pour la copie du résultat, la version et la 
 - Compilation Kotlin 2.1.0 et D8 8.7.18 avec l’API Cloudstream pre-release. Huit tests JUnit passent.
 - Vérification sur les fiches du 6 décembre 2026 : Ao Ashi (2 entrées), Blue Lock (3), Naruto (4), Haikyu (5) et One Piece (27).
 - Installation et lecture de la v3 sur Chromecast à confirmer.
+
+## Version 4
+
+- Le domaine par défaut est `https://anime-sama.tv`. La roue des réglages de la source Anime-Sama ouvre **Adresse du site**. Saisir le domaine, avec ou sans `https://`, puis choisir **Enregistrer**. **Par défaut** restaure l'adresse livrée avec le plugin.
+- Le réglage est conservé sur l'appareil. Les liens de catalogue et d'épisode enregistrés utilisent l'adresse choisie en conservant leur chemin.
+- Compilation Kotlin 2.1.0 et D8 8.7.18 avec l'API Cloudstream pre-release. Dix tests JUnit passent. Les fiches Ao Ashi et One Piece répondent sur le nouveau domaine.
+- L'accès au réglage et la lecture sur Chromecast restent à vérifier.
