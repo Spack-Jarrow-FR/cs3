@@ -5,6 +5,24 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AnimeSamaParserTest {
+    @Test fun validatesAndNormalizesSiteSetting() {
+        assertEquals("https://anime-sama.tv", AnimeSamaParser.siteOrigin(" Anime-Sama.TV/ "))
+        assertEquals("https://anime-sama.to", AnimeSamaParser.siteOrigin("https://anime-sama.to:443"))
+        for (invalid in listOf("", "http://example.org", "https://user@example.org", "example.org/path",
+            "example.org?x=1", "example.org#x", "example.org:8443", "127.0.0.1")) {
+            assertNull(invalid, AnimeSamaParser.siteOrigin(invalid))
+        }
+    }
+
+    @Test fun reusesSavedCatalogueAndEpisodePathsOnTheNewSite() {
+        val site = AnimeSamaParser.DEFAULT_SITE
+        val old = "https://anime-sama.to/catalogue/one-piece/saison1/vostfr/"
+        assertEquals("$site/catalogue/one-piece/saison1/vostfr/", AnimeSamaParser.catalogueOnSite(old, site))
+        assertEquals("$site/catalogue/one-piece/", AnimeSamaParser.catalogueOnSite("/catalogue/one-piece/", site))
+        assertNull(AnimeSamaParser.catalogueOnSite("https://anime-sama.to/api/lien.php", site))
+        assertNull(AnimeSamaParser.catalogueOnSite("/catalogue/one-piece/../../api/", site))
+    }
+
     @Test fun ignoresCommentedSeasonsAndScans() {
         val doc = Jsoup.parse("""<script>
             /* panneauAnime("Fausse saison", "saison99/vostfr"); */
