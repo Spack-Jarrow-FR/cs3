@@ -17,7 +17,7 @@ class AnsembedExtractor : ExtractorApi() {
         subtitleCallback: (SubtitleFile) -> Unit,
         callback: (ExtractorLink) -> Unit
     ) {
-        val response = app.get(url, headers = mapOf("Referer" to (referer ?: "https://anime-sama.to/")), timeout = 25)
+        val response = app.get(url, headers = mapOf("Referer" to (referer ?: "${AnimeSamaParser.DEFAULT_SITE}/")), timeout = 25)
         if (response.code !in 200..299) return
         mediaUrls(response.text).forEach { media ->
             callback(newExtractorLink(name, name, media,
